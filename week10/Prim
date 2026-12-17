@@ -1,0 +1,88 @@
+#include <iostream>
+using namespace std;
+
+const int MAX = 10;
+const int INF = 1000000000;
+
+int n = 6;
+int c[MAX][MAX];
+int key[MAX];
+int parent[MAX];
+bool inMST[MAX];
+
+void addUndirectedEdge(int u, int v, int w) {
+    c[u][v] = w;
+    c[v][u] = w;
+}
+
+void prim(int start) {
+    for (int i = 0; i < n; i++) {
+        key[i] = INF;
+        parent[i] = -1;
+        inMST[i] = false;
+    }
+
+    key[start] = 0;
+
+    for (int step = 0; step < n; step++) {
+        int u = -1;
+        int minWeight = INF;
+
+        for (int i = 0; i < n; i++) {
+            if (!inMST[i] && key[i] < minWeight) {
+                minWeight = key[i];
+                u = i;
+            }
+        }
+
+        if (u == -1) {
+            break;
+        }
+
+        inMST[u] = true;
+
+        for (int v = 0; v < n; v++) {
+            if (!inMST[v] && c[u][v] < key[v]) {
+                key[v] = c[u][v];
+                parent[v] = u;
+            }
+        }
+    }
+
+    int totalWeight = 0;
+    cout << "Cac canh trong cay bao trum ngan nhat (Prim):" << endl;
+    for (int i = 0; i < n; i++) {
+        if (parent[i] != -1) {
+            cout << "(" << parent[i] << ", " << i << ") - trong so: " << key[i] << endl;
+            totalWeight = totalWeight + key[i];
+        }
+    }
+    cout << "Tong trong so MST: " << totalWeight << endl;
+}
+
+int main() {
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            if (i == j) {
+                c[i][j] = 0;
+            } else {
+                c[i][j] = INF;
+            }
+        }
+    }
+
+    addUndirectedEdge(1, 5, 8);
+    addUndirectedEdge(0, 3, 3);
+    addUndirectedEdge(0, 1, 1);
+    addUndirectedEdge(2, 5, 6);
+    addUndirectedEdge(1, 2, 5);
+    addUndirectedEdge(1, 4, 2);
+    addUndirectedEdge(4, 5, 7);
+    addUndirectedEdge(2, 4, 8);
+    addUndirectedEdge(0, 4, 9);
+    addUndirectedEdge(3, 4, 4);
+
+    prim(0);
+
+    return 0;
+}
