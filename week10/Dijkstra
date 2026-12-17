@@ -1,0 +1,107 @@
+#include <iostream>
+using namespace std;
+
+const int MAX = 10;
+const int INF = 1000000000;
+
+int n = 5;
+int c[MAX][MAX];
+int D[MAX];
+int pre[MAX];
+bool inS[MAX];
+
+void printPath(int start, int target) {
+    int path[MAX];
+    int length = 0;
+    int current = target;
+
+    while (current != -1) {
+        path[length] = current;
+        length++;
+        if (current == start) {
+            break;
+        }
+        current = pre[current];
+    }
+
+    for (int i = length - 1; i >= 0; i--) {
+        cout << path[i];
+        if (i > 0) {
+            cout << " -> ";
+        }
+    }
+}
+
+void dijkstra(int start) {
+    for (int i = 0; i < n; i++) {
+        inS[i] = false;
+        D[i] = c[start][i];
+        if (c[start][i] < INF && i != start) {
+            pre[i] = start;
+        } else {
+            pre[i] = -1;
+        }
+    }
+
+    inS[start] = true;
+    D[start] = 0;
+    pre[start] = -1;
+
+    for (int step = 1; step < n; step++) {
+        int u = -1;
+        int minDist = INF;
+
+        for (int i = 0; i < n; i++) {
+            if (!inS[i] && D[i] < minDist) {
+                minDist = D[i];
+                u = i;
+            }
+        }
+
+        if (u == -1) {
+            break;
+        }
+
+        inS[u] = true;
+
+        for (int b = 0; b < n; b++) {
+            if (!inS[b] && c[u][b] < INF) {
+                if (D[u] + c[u][b] < D[b]) {
+                    D[b] = D[u] + c[u][b];
+                    pre[b] = u;
+                }
+            }
+        }
+    }
+}
+
+int main() {
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            if (i == j) {
+                c[i][j] = 0;
+            } else {
+                c[i][j] = INF;
+            }
+        }
+    }
+
+    c[0][2] = 9;
+    c[0][3] = 2;
+    c[0][4] = 5;
+    c[3][1] = 1;
+    c[1][2] = 4;
+    c[4][2] = 1;
+    c[4][1] = 8;
+
+    int start = 0;
+    dijkstra(start);
+
+    for (int i = 0; i < n; i++) {
+        cout << "Tu " << start << " den " << i << ": do dai = " << D[i] << ", duong di: ";
+        printPath(start, i);
+        cout << endl;
+    }
+
+    return 0;
+}
