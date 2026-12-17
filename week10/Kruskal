@@ -1,0 +1,103 @@
+#include <iostream>
+using namespace std;
+
+const int MAX_V = 10;
+const int MAX_E = 50;
+
+struct Edge {
+    int u;
+    int v;
+    int w;
+};
+
+int n = 6;
+int m = 10;
+Edge edges[MAX_E];
+Edge mst[MAX_V];
+int parent[MAX_V];
+
+void setEdge(int index, int u, int v, int w) {
+    edges[index].u = u;
+    edges[index].v = v;
+    edges[index].w = w;
+}
+
+void makeSet() {
+    for (int i = 0; i < n; i++) {
+        parent[i] = i;
+    }
+}
+
+int findSet(int x) {
+    while (parent[x] != x) {
+        x = parent[x];
+    }
+    return x;
+}
+
+void unionSet(int rootU, int rootV) {
+    parent[rootU] = rootV;
+}
+
+void sortEdges() {
+    for (int i = 0; i < m - 1; i++) {
+        int minIdx = i;
+        for (int j = i + 1; j < m; j++) {
+            if (edges[j].w < edges[minIdx].w) {
+                minIdx = j;
+            }
+        }
+        if (minIdx != i) {
+            Edge temp = edges[i];
+            edges[i] = edges[minIdx];
+            edges[minIdx] = temp;
+        }
+    }
+}
+
+void kruskal() {
+    sortEdges();
+    makeSet();
+
+    int countMST = 0;
+    int totalWeight = 0;
+
+    for (int i = 0; i < m; i++) {
+        int rootU = findSet(edges[i].u);
+        int rootV = findSet(edges[i].v);
+
+        if (rootU != rootV) {
+            mst[countMST] = edges[i];
+            countMST++;
+            totalWeight = totalWeight + edges[i].w;
+            unionSet(rootU, rootV);
+
+            if (countMST == n - 1) {
+                break;
+            }
+        }
+    }
+
+    cout << "Cac canh trong cay bao trum ngan nhat (Kruskal):" << endl;
+    for (int i = 0; i < countMST; i++) {
+        cout << "(" << mst[i].u << ", " << mst[i].v << ") - trong so: " << mst[i].w << endl;
+    }
+    cout << "Tong trong so MST: " << totalWeight << endl;
+}
+
+int main() {
+    setEdge(0, 1, 5, 8);
+    setEdge(1, 0, 3, 3);
+    setEdge(2, 0, 1, 1);
+    setEdge(3, 2, 5, 6);
+    setEdge(4, 1, 2, 5);
+    setEdge(5, 1, 4, 2);
+    setEdge(6, 4, 5, 7);
+    setEdge(7, 2, 4, 8);
+    setEdge(8, 0, 4, 9);
+    setEdge(9, 3, 4, 4);
+
+    kruskal();
+
+    return 0;
+}
